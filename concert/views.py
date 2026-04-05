@@ -1,3 +1,4 @@
+import re
 from django.contrib.auth import login, logout
 from django.contrib.auth.models import User
 from django.http import HttpResponseRedirect, HttpResponse
@@ -15,7 +16,27 @@ import requests as req
 
 
 def signup(request):
-    pass
+    if request.method == "POST":
+        username = str(request.POST.get("username"))
+        password = str(request.POST.get("password"))
+        try:
+            user = User.objects.filter(username=username)
+            if user:
+                return render(
+                    request,
+                    "signup.html",
+                    {"form": SignUpForm, "message": "User already exists"},
+                )
+            else:
+                user = User.objects.create(
+                    username=username, password=make_password(password)
+                )
+                login(request, user)
+                return HttpResponseRedirect(reverse("index"))
+        except User.DoesNotExist:
+            return render(request, "signup.html", {"form": SignUpForm})
+    else:
+        return render(request, "signup.html", {"form": SignUpForm})
 
 
 def index(request):
