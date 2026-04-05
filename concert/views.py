@@ -80,13 +80,18 @@ def login_view(request):
                 login(request, user.first())
                 return HttpResponseRedirect(reverse("index"))
         except User.DoesNotExist:
-            return render(request, "login.html", {"form": LoginForm, "message": "Wrong username or password"})
+            return render(
+                request,
+                "login.html",
+                {"form": LoginForm, "message": "Wrong username or password"},
+            )
     else:
         return render(request, "login.html", {"form": LoginForm})
 
 
 def logout_view(request):
-    pass
+    logout(request)
+    return HttpResponseRedirect(reverse("index"))
 
 
 def concerts(request):
