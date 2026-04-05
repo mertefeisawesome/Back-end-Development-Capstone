@@ -79,6 +79,12 @@ def login_view(request):
             if user:
                 login(request, user.first())
                 return HttpResponseRedirect(reverse("index"))
+            else:
+                return render(
+                    request,
+                    "login.html",
+                    {"form": LoginForm, "message": "Wrong username or password"},
+                )
         except User.DoesNotExist:
             return render(
                 request,
@@ -91,11 +97,22 @@ def login_view(request):
 
 def logout_view(request):
     logout(request)
-    return HttpResponseRedirect(reverse("index"))
+    return HttpResponseRedirect(reverse("login"))
 
 
 def concerts(request):
-    pass
+    if request.user.is_authenticated:
+        list_of_concerts = []
+        concerts = Concert.objects.all()
+        for concert in concerts:
+            try:
+                status = concert.attendee.filter(user=request.user).first().attending
+            except:
+                status = "-"
+            list_of_concerts.append({"concert": concert, "status": status})
+        return render(request, "concerts.html", {"concerts": list_of_concerts})
+    else:
+        return HttpResponseRedirect(reverse("login"))
 
 
 def concert_detail(request, id):
