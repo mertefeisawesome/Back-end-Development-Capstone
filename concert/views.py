@@ -72,7 +72,17 @@ def photos(request):
 
 
 def login_view(request):
-    pass
+    if request.method == "POST":
+        username = str(request.POST.get("username"))
+        try:
+            user = User.objects.filter(username=username)
+            if user:
+                login(request, user.first())
+                return HttpResponseRedirect(reverse("index"))
+        except User.DoesNotExist:
+            return render(request, "login.html", {"form": LoginForm, "message": "Wrong username or password"})
+    else:
+        return render(request, "login.html", {"form": LoginForm})
 
 
 def logout_view(request):
